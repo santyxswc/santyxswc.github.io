@@ -5,6 +5,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 // Rutas relativas para que el sitio funcione igual en GitHub Pages y en una vista previa.
 const ext = (href, label, cls = '') => `<a class="${cls}" href="${esc(href)}" rel="noopener noreferrer">${label}</a>`;
 
+const title = (x) => { const [a, b] = String(x).split('|'); return b ? `${esc(a)} <span class="tinta">${esc(b)}</span>` : esc(a); };
+const plain = (x) => String(x).replace('|', ' ');
+
 const icon = {
   gh: '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
   in: '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.01Zm4.91 8.21V9.36c0-.22.02-.43.08-.59.18-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.87h2.4V9.25c0-2.22-1.19-3.25-2.77-3.25-1.27 0-1.84.7-2.16 1.19v.03h-.02l.02-.03V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg>',
@@ -33,10 +36,10 @@ function head(t, base, path) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(t.title)}</title>
-<meta name="claude:search" content="Portafolio personal de un desarrollador con enfoque en seguridad. Muestra su perfil, un pipeline DevSecOps, proyectos con capturas, habilidades, experiencia y contacto. Estilo de terminal nocturna en azul, parecido a un sitio de portafolio o currículum web.">
+<meta name="claude:search" content="Portafolio personal de un desarrollador con enfoque en seguridad. Muestra su perfil, un pipeline DevSecOps, proyectos con capturas, habilidades, experiencia y contacto. Fondo negro con lluvia de caracteres verdes al estilo Matrix, tarjetas de vidrio y títulos en degradado verde.">
 <meta name="description" content="${esc(t.description)}">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#1a1b26">
+<meta name="theme-color" content="#020805">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="es" href="${alt('es')}">
 <link rel="alternate" hreflang="en" href="${alt('en')}">
@@ -49,8 +52,7 @@ function head(t, base, path) {
 <meta property="og:locale" content="${t.locale}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="${base}assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${base}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/styles.css">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>`;
@@ -60,57 +62,60 @@ function header(t, base) {
   const otherHref = t.lang === 'es' ? `${base}en/` : base;
   return `<a class="skip" href="#contenido">${esc(t.skip)}</a>
 <header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="#inicio">Santiago Caicedo</a>
+  <div class="bar">
+    <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">&gt;_</span>Santiago Caicedo</a>
     <nav aria-label="${t.lang === 'es' ? 'Secciones' : 'Sections'}" class="scroll">
-      ${t.nav.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}
+      ${t.nav.filter(([id]) => id !== 'contacto').map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}
       <a class="lang" href="${otherHref}" hreflang="${t.other}" lang="${t.other}" aria-label="${esc(t.otherLabel)}">${t.otherShort}</a>
     </nav>
+    <a class="nav-cta" href="#contacto">${esc(t.nav.find(([id]) => id === 'contacto')[1])}</a>
   </div>
 </header>`;
 }
 
 function hero(t, base) {
-  const { stages } = shared;
   return `<section class="hero band" id="inicio">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <img class="avatar" src="${base}assets/img/santiago.webp" alt="${esc(t.photoAlt)}" width="400" height="400" fetchpriority="high">
-      <p class="role">${esc(t.role)}</p>
-      <h1>Santiago Caicedo</h1>
-      <p class="lead">${esc(t.lead)}</p>
-      <p>${esc(t.intro)}</p>
-      <div class="cta">
-        <a class="btn primary" href="#proyectos">${esc(t.ctaProjects)}</a>
-        ${ext(site.github, `${icon.gh}<span>GitHub</span>`, 'btn')}
-        ${ext(site.linkedin, `${icon.in}<span>LinkedIn</span>`, 'btn')}
-      </div>
+  <svg class="lineas" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="M-40 620 C 320 470 560 760 900 600 S 1320 420 1480 520"/><path d="M-40 700 C 360 560 620 820 960 660 S 1340 500 1480 610"/><path d="M-40 780 C 300 680 700 880 1000 740 S 1360 600 1480 700"/></svg>
+  <div class="wrap hero-texto">
+    <img class="avatar entrada" src="${base}assets/img/santiago.webp" alt="${esc(t.photoAlt)}" width="400" height="400" fetchpriority="high">
+    <p class="pildora entrada"><i aria-hidden="true"></i>${esc(t.pill)}</p>
+    <h1 class="entrada"><span class="tinta">Santiago Caicedo</span></h1>
+    <p class="role entrada">${esc(t.role)}</p>
+    <p class="lead entrada">${esc(t.lead)}</p>
+    <p class="intro entrada">${esc(t.intro)}</p>
+    <div class="cta entrada">
+      <a class="btn primary" href="#proyectos">${esc(t.ctaProjects)}</a>
+      ${ext(site.github, `${icon.gh}<span>GitHub</span>`, 'btn')}
+      ${ext(site.linkedin, `${icon.in}<span>LinkedIn</span>`, 'btn')}
     </div>
-    <figure class="term" aria-label="${esc(t.termTitle)}">
-      <div class="term-bar"><i></i><i></i><i></i><span>${esc(t.termTitle)}</span></div>
-      <div class="term-body">
-        <p class="cmd"><b>$</b> git push origin main</p>
-        <ol class="jobs">
-          ${stages.map(([tool, label]) => `<li><b>✓</b> ${esc(label[t.lang])} <span>${esc(tool)}</span></li>`).join('')}
-        </ol>
-      </div>
-      <figcaption class="term-foot"><b>✓</b> ${esc(t.termPass)}</figcaption>
-    </figure>
   </div>
+  <ul class="wrap datos">
+    ${t.facts.map(([n, l]) => `<li class="dato"><strong>${esc(n)}</strong><span>${esc(l)}</span></li>`).join('')}
+  </ul>
 </section>`;
 }
+
+const head2 = (h, lead) => `<div class="cabeza"><h2>${title(h)}</h2>${lead ? `<p>${esc(lead)}</p>` : ''}</div>`;
 
 function security(t) {
   const { stages } = shared;
   return `<section class="band sec" id="seguridad">
   <div class="wrap">
-    <h2>${esc(t.secTitle)}</h2>
-    <p class="sub">${esc(t.secLead)}</p>
-    <ol class="flow">
-      ${stages.map(([tool, label]) => `<li><span class="ok">✓</span><b>${esc(label[t.lang])}</b><span>${esc(tool)}</span></li>`).join('')}
-    </ol>
-    <div class="figs">
-      ${t.figures.map(([n, l]) => `<p><strong>${esc(n)}</strong><span>${esc(l)}</span></p>`).join('')}
+    ${head2(t.secTitle, t.secLead)}
+    <div class="sec-grid">
+      <figure class="term" aria-label="${esc(t.termTitle)}">
+        <div class="term-bar"><i></i><i></i><i></i><span>${esc(t.termTitle)}</span></div>
+        <div class="term-body">
+          <p class="cmd"><b>$</b> git push origin main</p>
+          <ol class="jobs">
+            ${stages.map(([tool, label]) => `<li><b>✓</b> ${esc(label[t.lang])} <span>${esc(tool)}</span></li>`).join('')}
+          </ol>
+        </div>
+        <figcaption class="term-foot"><b>✓</b> ${esc(t.termPass)}</figcaption>
+      </figure>
+      <div class="figs">
+        ${t.figures.map(([n, l]) => `<p><strong>${esc(n)}</strong><span>${esc(l)}</span></p>`).join('')}
+      </div>
     </div>
     <div class="cols3">
       <article class="panel story">
@@ -148,6 +153,7 @@ function projectCard(p, t, base) {
   }
   const links = [];
   if (p.demo) links.push(ext(p.demo, `${esc(t.demo)} ↗`, 'go'));
+  if (p.site) links.push(ext(p.site, `${esc(t.visit)} ↗`, 'go'));
   if (p.code) links.push(ext(p.code, `${icon.gh}<span>${esc(t.code)}</span>`, 'go'));
   if (p.private) links.push(`<span class="priv">${icon.lock}${esc(t.privateLabel)}</span>`);
   return `<article class="card${p.img || p.kind ? ' has-viz' : ''}" id="p-${p.id}">
@@ -166,8 +172,7 @@ function projects(t, base) {
   const { projects: list, others } = shared;
   return `<section class="band proj" id="proyectos">
   <div class="wrap">
-    <h2>${esc(t.projTitle)}</h2>
-    <p class="sub">${esc(t.projLead)}</p>
+    ${head2(t.projTitle, t.projLead)}
     <div class="grid">${list.map((p) => projectCard(p, t, base)).join('')}</div>
     <div class="more">
       <h3>${esc(t.othersLabel)}</h3>
@@ -183,7 +188,7 @@ function skills(t) {
   const block = (rows) => `<dl>${rows.map(([k, es, en]) => `<dt>${esc(names[k])}</dt><dd>${esc(t.lang === 'es' ? es : en)}</dd>`).join('')}</dl>`;
   return `<section class="band skills" id="habilidades">
   <div class="wrap">
-    <h2>${esc(t.skillsTitle)}</h2>
+    ${head2(t.skillsTitle)}
     <div class="cols2">
       <div class="panel"><h3>${esc(t.skillsSec)}</h3>${block(s.sec)}</div>
       <div class="panel"><h3>${esc(t.skillsDev)}</h3>${block(s.dev)}</div>
@@ -195,7 +200,7 @@ function skills(t) {
 function experience(t) {
   return `<section class="band exp" id="experiencia">
   <div class="wrap">
-    <h2>${esc(t.expTitle)}</h2>
+    ${head2(t.expTitle)}
     <ol class="timeline">
       ${t.exp.map(([when, what, where, detail]) => `<li><span class="when">${esc(when)}</span><div><h3>${esc(what)} <span>· ${esc(where)}</span></h3><p>${esc(detail)}</p></div></li>`).join('')}
     </ol>
@@ -207,7 +212,7 @@ function experience(t) {
 function contact(t) {
   return `<section class="band contact" id="contacto">
   <div class="wrap">
-    <h2>${esc(t.contactTitle)}</h2>
+    <h2>${title(t.contactTitle)}</h2>
     <p class="sub">${esc(t.contactText)}</p>
     <div class="cta">
       ${ext(site.linkedin, `${icon.in}<span>LinkedIn</span>`, 'btn primary')}
@@ -232,6 +237,7 @@ export function page(lang) {
   const path = lang === 'es' ? '' : 'en/';
   return `${head(t, base, path)}
 <body>
+<div class="matrix" aria-hidden="true"></div>
 ${header(t, base)}
 <main id="contenido">
 ${hero(t, base)}
@@ -262,6 +268,7 @@ export function notFound() {
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
+<div class="matrix" aria-hidden="true"></div>
 <main class="band nf">
   <div class="wrap">
     <p class="role">404</p>
