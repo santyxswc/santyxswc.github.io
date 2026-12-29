@@ -155,6 +155,8 @@ function projectCard(p, t, base) {
   if (p.demo) links.push(ext(p.demo, `${esc(t.demo)} ↗`, 'go'));
   if (p.site) links.push(ext(p.site, `${esc(t.visit)} ↗`, 'go'));
   if (p.code) links.push(ext(p.code, `${icon.gh}<span>${esc(t.code)}</span>`, 'go'));
+  if (p.release) links.push(ext(`${p.code}/releases/latest`, `${esc(t.release)} ↗`, 'go'));
+  if (c.doc) links.push(ext(c.doc[1], `${esc(c.doc[0])} ↗`, 'go'));
   if (p.private) links.push(`<span class="priv">${icon.lock}${esc(t.privateLabel)}</span>`);
   return `<article class="card${p.img || p.kind ? ' has-viz' : ''}" id="p-${p.id}">
   ${visual}
